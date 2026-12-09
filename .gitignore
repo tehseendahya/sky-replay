@@ -41,3 +41,9 @@ example
 # generated native folders
 /ios
 /android
+
+# Demo prep notes (not part of the project)
+prep/
+
+# Local tool settings
+.claude/

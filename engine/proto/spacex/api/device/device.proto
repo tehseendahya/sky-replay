@@ -1,0 +1,142 @@
+// Subset of the Starlink dish's local gRPC API (SpaceX.API.Device).
+//
+// Message names, field names and FIELD NUMBERS are copied from protos
+// extracted from a real dish via gRPC reflection
+// (github.com/Eitol/starlink-client, github.com/sparky8512/starlink-grpc-tools).
+// Only the fields this app reads are declared. Because protobuf is
+// field-number based, these messages are wire-compatible with a real dish:
+// unknown fields from a real dish are skipped, and requests we send are
+// byte-identical to what the official tools send.
+
+syntax = "proto3";
+
+package SpaceX.API.Device;
+
+import "spacex/api/common/status/status.proto";
+
+service Device {
+  rpc Handle(Request) returns (Response);
+}
+
+message Request {
+  uint64 id = 1;
+  uint64 epoch_id = 14;
+  string target_id = 13;
+  oneof request {
+    GetStatusRequest get_status = 1004;
+    GetHistoryRequest get_history = 1007;
+    GetDeviceInfoRequest get_device_info = 1008;
+    DishGetObstructionMapRequest dish_get_obstruction_map = 2008;
+  }
+}
+
+message Response {
+  uint64 id = 1;
+  SpaceX.API.Status.Status status = 2;
+  oneof response {
+    GetDeviceInfoResponse get_device_info = 1004;
+    DishGetStatusResponse dish_get_status = 2004;
+    DishGetHistoryResponse dish_get_history = 2006;
+    DishGetObstructionMapResponse dish_get_obstruction_map = 2008;
+  }
+}
+
+message GetStatusRequest {}
+message GetHistoryRequest {}
+message GetDeviceInfoRequest {}
+message DishGetObstructionMapRequest {}
+
+message DeviceInfo {
+  string id = 1;
+  string hardware_version = 2;
+  string software_version = 3;
+}
+
+message DeviceState {
+  uint64 uptime_s = 1;
+}
+
+message GetDeviceInfoResponse {
+  DeviceInfo device_info = 1;
+}
+
+message DishAlerts {
+  bool motors_stuck = 1;
+  bool thermal_shutdown = 2;
+  bool thermal_throttle = 3;
+  bool is_heating = 9;
+  bool lower_signal_than_predicted = 17;
+  bool obstruction_map_reset = 19;
+}
+
+message DishObstructionStats {
+  float fraction_obstructed = 1;
+  float valid_s = 4;
+  bool currently_obstructed = 5;
+  float avg_prolonged_obstruction_duration_s = 6;
+  float avg_prolonged_obstruction_interval_s = 7;
+  bool avg_prolonged_obstruction_valid = 8;
+  float time_obstructed = 9;
+}
+
+message DishOutage {
+  Cause cause = 1;
+  int64 start_timestamp_ns = 2;
+  uint64 duration_ns = 3;
+  bool did_switch = 4;
+  enum Cause {
+    UNKNOWN = 0;
+    BOOTING = 1;
+    STOWED = 2;
+    THERMAL_SHUTDOWN = 3;
+    NO_SCHEDULE = 4;
+    NO_SATS = 5;
+    OBSTRUCTED = 6;
+    NO_DOWNLINK = 7;
+    NO_PINGS = 8;
+    ACTUATOR_ACTIVITY = 9;
+    CABLE_TEST = 10;
+    SLEEPING = 11;
+    SKY_SEARCH = 13;
+    INHIBIT_RF = 14;
+  }
+}
+
+message DishGetStatusResponse {
+  DeviceInfo device_info = 1;
+  DeviceState device_state = 2;
+  float seconds_to_first_nonempty_slot = 1002;
+  float pop_ping_drop_rate = 1003;
+  DishObstructionStats obstruction_stats = 1004;
+  DishAlerts alerts = 1005;
+  float downlink_throughput_bps = 1007;
+  float uplink_throughput_bps = 1008;
+  float pop_ping_latency_ms = 1009;
+  float boresight_azimuth_deg = 1011;
+  float boresight_elevation_deg = 1012;
+  DishOutage outage = 1014;
+}
+
+message DishGetHistoryResponse {
+  uint64 current = 1;
+  repeated float pop_ping_drop_rate = 1001;
+  repeated float pop_ping_latency_ms = 1002;
+  repeated float downlink_throughput_bps = 1003;
+  repeated float uplink_throughput_bps = 1004;
+  repeated DishOutage outages = 1009;
+  repeated float power_in = 1010;
+}
+
+enum ObstructionMapReferenceFrame {
+  FRAME_UNKNOWN = 0;
+  FRAME_EARTH = 1;
+  FRAME_UT = 2;
+}
+
+message DishGetObstructionMapResponse {
+  uint32 num_rows = 1;
+  uint32 num_cols = 2;
+  repeated float snr = 3;
+  float max_theta_deg = 5;
+  ObstructionMapReferenceFrame map_reference_frame = 6;
+}

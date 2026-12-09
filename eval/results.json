@@ -1,0 +1,48 @@
+{
+  "weeks": 48,
+  "confusion": {
+    "sky": {
+      "sky": 2672,
+      "network": 0,
+      "restart": 0,
+      "wifi": 0,
+      "unknown": 0,
+      "missed": 0
+    },
+    "network": {
+      "sky": 87,
+      "network": 569,
+      "restart": 0,
+      "wifi": 0,
+      "unknown": 0,
+      "missed": 11
+    },
+    "restart": {
+      "sky": 0,
+      "network": 0,
+      "restart": 90,
+      "wifi": 0,
+      "unknown": 0,
+      "missed": 0
+    },
+    "wifi": {
+      "sky": 4,
+      "network": 7,
+      "restart": 0,
+      "wifi": 97,
+      "unknown": 0,
+      "missed": 0
+    },
+    "none": {
+      "sky": 0,
+      "network": 0,
+      "restart": 0,
+      "wifi": 0,
+      "unknown": 0,
+      "missed": 0
+    }
+  },
+  "lostToGaps": 454,
+  "accuracy": 0.9691829233813967,
+  "timeAccuracy": 0.9664657474790642
+}
