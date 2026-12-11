@@ -117,6 +117,7 @@ async function main() {
   const right = TRUTHS.reduce((n, t) => n + confusion[t][t], 0);
   const lines: string[] = [];
   lines.push(`Simulated dish-weeks: ${WEEKS} across ${LOCATIONS.length} locations, ${total} true dropouts (${lostToGaps} more fell in sync gaps and are excluded)`);
+  lines.push('');
   lines.push(`Correct cause: ${((100 * right) / total).toFixed(1)}% of dropouts, ${((100 * secondsRight) / secondsTotal).toFixed(1)}% of offline time`);
   lines.push('');
   lines.push(`| truth \\ app says | ${PREDS.join(' | ')} | recall |`);
@@ -133,10 +134,28 @@ async function main() {
   });
   lines.push('');
   lines.push(`Precision: ${precision.join(', ')}`);
-  lines.push(`Ran in ${((Date.now() - t0) / 1000).toFixed(0)} s`);
   const report = lines.join('\n');
-  console.log('\n' + report);
-  writeFileSync(new URL('./results.md', import.meta.url), `# Classifier accuracy\n\n${report}\n`);
+  console.log('\n' + report + `\nRan in ${((Date.now() - t0) / 1000).toFixed(0)} s`);
+
+  const pct = (n: number, d: number) => `${((100 * n) / d).toFixed(0)}%`;
+  const netTotal = PREDS.reduce((n, p) => n + confusion.network[p], 0);
+  const intro = [
+    '# Classifier accuracy',
+    '',
+    `**In one line:** across ${total.toLocaleString('en-US')} simulated dropouts, the app named the right cause for ${((100 * right) / total).toFixed(1)}%. Its main mistake: ${pct(confusion.network.sky, netTotal)} of Starlink network dropouts were blamed on blocked sky.`,
+    '',
+    `**How it works.** The simulator generates ${WEEKS} weeks of dish data in which the true cause of every dropout is known. Each week goes through the app's real code (raw protobuf bytes, then sync, detection and classification), and the app's answer is compared with the truth. \`npm run eval\` regenerates this file.`,
+    '',
+    "**What it doesn't show.** Real-world accuracy. The simulator encodes my assumptions about how real dishes behave, especially how often the dish's own outage labels are vague or wrong. So this shows the pipeline works end to end, catches regressions when the rules change, and shows where the classifier fails. The real number needs real dropouts labelled with Starlink's own data.",
+    '',
+    "**Why it gets network dropouts wrong.** When the dish's label is vague and a satellite happens to be passing through the blocked part of the sky, the app's geometry tie-breaker guesses \"sky\". Knowing which satellite actually served the dish, which Starlink's network knows and the phone doesn't, would remove most of these.",
+    '',
+    '**Reading the table.** Rows are what really happened; columns are what the app said. Recall: of the real dropouts of a cause, the share the app labelled correctly. Precision: when the app names a cause, how often it is right. Dropouts that fell in sync gaps (the app was closed for over 12 hours, so the data is gone) are excluded; the app shows those as missing data, not a guess.',
+    '',
+    '## Results',
+    '',
+  ].join('\n');
+  writeFileSync(new URL('./results.md', import.meta.url), `${intro}\n${report}\n`);
   writeFileSync(new URL('./results.json', import.meta.url), JSON.stringify({ weeks: WEEKS, confusion, lostToGaps, accuracy: right / total, timeAccuracy: secondsRight / secondsTotal }, null, 2));
   const minAcc = Number(process.env.MIN_ACCURACY ?? 0);
   if (right / total < minAcc) {
