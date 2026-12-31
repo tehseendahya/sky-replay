@@ -1,5 +1,7 @@
 # Sky Replay
 
+▶ **Watch the demo:** [View on Loom](https://www.loom.com/share/4e864970fda84d419254948b5e700bbd)
+
 When a Starlink connection drops, people want to know one thing: *was it my tree, Starlink, or my own Wi-Fi, and is it worth fixing?* Sky Replay answers that for every dropout, from the dish's own data, on the phone.
 
 <p align="center">
